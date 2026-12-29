@@ -1,2 +1,4 @@
-# Clínica Oral Line Odontologia — protótipo Orbit
-Lembrete de consulta/retorno + segurança básica. Demo interativa cliente/dono/WhatsApp/dashboard/fidelidade. Dados fictícios.
+# Oral Line Odontologia — protótipo Orbit (premium, refeito 2026-12-29)
+Identidade real: logo azul royal do Instagram @clinica.oralline (handle dado na tarefa, @orallineodontologia, retornou vazio; o perfil ativo é @clinica.oralline, 296 seguidores), Dr. Marcos Souza CROSP 29147, Dra. Dani Barcelos CROSP 174151, Av. dos Vessoni 116 1º andar Centro Jandira, (11) 99981-6421, horários Places seg/ter/qui/sex 10-19 sáb 10-16. Tratamentos reais: odontopediatria (incl. crianças autistas), clareamento, implantes, prevenção.
+Foco: automação lembrete retorno interativo (WhatsApp simulado confirm/remarcar -> painel) + segurança básica dados paciente (5 toggles LGPD/2FA/backup/perfil/log). Painel dono + dashboard fictício rotulado + Clube do Sorriso fidelidade. Fotos Pexels rotuladas, sem emoji, sem formulário. Fonte Fraunces+Public Sans, azul royal/turquesa, layout claro em arco.
+Publicado: https://asumiz.github.io/orbit-oral-line/
