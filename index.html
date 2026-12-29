@@ -1,37 +1,468 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Clínica Oral Line Odontologia — protótipo Orbit</title><style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#06202b;color:#fff}header{padding:28px 20px;text-align:center;background:linear-gradient(160deg,#06202b,#22d3ee33)}h1{margin:6px 0;font-size:34px}.acc{color:#22d3ee}.sub{opacity:.85}.badge{display:inline-block;border:1px solid #22d3ee;color:#22d3ee;padding:4px 10px;border-radius:99px;font-size:13px}
-nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:14px}button{background:#ffffff14;color:#fff;border:1px solid #ffffff33;padding:10px 14px;border-radius:12px;cursor:pointer}button.on{background:#22d3ee;color:#111;font-weight:700}
-main{max-width:760px;margin:auto;padding:0 16px 40px}.card{background:#ffffff0d;border:1px solid #ffffff1f;border-radius:18px;padding:18px;margin:14px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.svc{padding:14px;border:1px solid #22d3ee55;border-radius:14px;cursor:pointer}.svc.sel{background:#22d3ee;color:#111;font-weight:700}
-input,select,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #ffffff33;background:#00000055;color:#fff}.cta{width:100%;background:#22d3ee;color:#111;font-weight:800;padding:15px}
-.chat{background:#0b141a;border-radius:16px;padding:14px}.msg{max-width:82%;padding:10px 12px;border-radius:12px;margin:8px 0;background:#1f2c34}.msg.me{margin-left:auto;background:#005c4b}
-.row{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid #ffffff1a;padding:12px 0}.stamp{display:inline-flex;width:38px;height:38px;border:2px dashed #22d3ee;border-radius:50%;align-items:center;justify-content:center;margin:3px}.stamp.full{background:#22d3ee;color:#111}
-.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.kpi div{background:#ffffff0d;padding:16px;border-radius:14px;text-align:center}.kpi b{font-size:26px;color:#22d3ee;display:block}small{opacity:.7}
-</style></head><body>
-<header><div style="font-size:52px">🦷</div><span class="badge">Protótipo Orbit · Lembrete de consulta/retorno + segurança básica</span><h1>Clínica Oral Line Odontologia</h1><p class="sub">Jandira · Av. dos Vessoni 116<br>@orallineodontologia · WhatsApp 11 99981-6421</p></header>
-<nav><button class="on" onclick="tab('cliente',this)">Cliente</button><button onclick="tab('dono',this)">Dono</button><button onclick="tab('whats',this)">WhatsApp</button><button onclick="tab('dash',this)">Dashboard</button></nav>
-<main>
-<section id="cliente"><div class="card"><h2>Agendar avaliação</h2><div class="grid" id="svcs"></div>
-<input id="nome" placeholder="Seu nome"><input id="tel" placeholder="Seu WhatsApp">
-<select id="quando"><option>Hoje</option><option>Amanhã de manhã</option><option>Amanhã à tarde</option><option>Sábado</option></select>
-<textarea id="obs" placeholder="Detalhe do pedido (ex.: modelo, bairro, objetivo)"></textarea>
-<button class="cta" onclick="enviar()">Enviar pedido →</button><p id="ok"></p></div>
-<div class="card"><h3>⭐ Fidelidade</h3><div id="stamps"></div><small>Selinho a cada atendimento confirmado. Benefício definido pela casa (exemplo na demo).</small></div></section>
-<section id="dono" hidden><div class="card"><h2>Painel do dono — fila de hoje</h2><div id="fila"></div></div></section>
-<section id="whats" hidden><div class="card chat"><h2>💬 WhatsApp automático</h2><div id="chat"></div><button onclick="responder()">Cliente responde: “Confirmado!”</button></div></section>
-<section id="dash" hidden><div class="card"><h2>Dashboard da semana <small>(números fictícios da demo)</small></h2><div class="kpi"><div><b id="k1">23</b>pedidos</div><div><b>87%</b>confirmados</div><div><b>9</b>retornos lembrados</div></div><p>Fluxo: cliente pede pelo link → cai organizado aqui → confirmação e lembrete no WhatsApp → retorno programado, sem conversa solta.</p></div></section>
-<p style="text-align:center"><small>Protótipo demonstrativo feito pela Orbit para Clínica Oral Line Odontologia. Nenhuma mensagem real é enviada.</small></p>
-</main><script>
-const SVCS=["Clínica geral", "Limpeza", "Clareamento", "Retorno preventivo"];let sel=SVCS[0],stamps=3;
-let fila=[{n:"Maria (demo)",s:SVCS[0],st:"Novo"},{n:"Carlos (demo)",s:SVCS[1]||SVCS[0],st:"Confirmado"}];
-function tab(id,b){document.querySelectorAll('section').forEach(s=>s.hidden=s.id!=id);document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on')}
-function drawSvcs(){svcs.innerHTML=SVCS.map(s=>`<div class="svc ${s==sel?'sel':''}" onclick="sel='${s}';drawSvcs()">${s}</div>`).join('')}
-function drawFila(){filaEl=document.getElementById('fila');filaEl.innerHTML=fila.map((f,i)=>`<div class="row"><span><b>${f.n}</b><br>${f.s} · ${f.st}</span><button onclick="avancar(${i})">Avançar →</button></div>`).join('')||'Fila vazia'}
-function avancar(i){const ordem=["Novo","Confirmado","Em atendimento","Concluído"];let j=ordem.indexOf(fila[i].st);if(j<3)fila[i].st=ordem[j+1];if(fila[i].st=="Concluído"){stamps=Math.min(8,stamps+1);drawStamps()}drawFila()}
-function drawStamps(){stampsEl=document.getElementById('stamps');stampsEl.innerHTML=Array.from({length:8},(_,i)=>`<span class="stamp ${i<stamps?'full':''}">${i<stamps?'★':i+1}</span>`).join('')}
-function enviar(){let n=nome.value||"Cliente";fila.unshift({n,s:sel+" · "+quando.value,st:"Novo"});drawFila();document.getElementById('k1').textContent=+document.getElementById('k1').textContent+1;
-chat.innerHTML=`<div class="msg">Oi, ${n}! Aqui é da Clínica Oral Line Odontologia 👋 Recebemos seu pedido: <b>${sel}</b> (${quando.value}). Já confirmamos por aqui e te lembramos antes, tá?</div>`;
-ok.textContent="✅ Pedido enviado! Veja nas abas Dono e WhatsApp como ele chega organizado."}
-function responder(){chat.innerHTML+=`<div class="msg me">Confirmado! 👍</div><div class="msg">Perfeito! Te esperamos. Qualquer mudança é só chamar aqui.</div>`;if(fila[0]){fila[0].st="Confirmado";drawFila()}}
-drawSvcs();drawFila();drawStamps();
-chat.innerHTML=`<div class="msg">Oi! Aqui é da Clínica Oral Line Odontologia. Seu horário está chegando — confirma pra gente? Responda <b>SIM</b> 👍</div>`;
-</script></body></html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oral Line Odontologia — Jandira | Protótipo Orbit</title>
+<meta name="description" content="Protótipo Orbit para a Oral Line Odontologia, Jandira: lembrete automático de retorno e segurança básica dos dados do paciente.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--royal:#0f3d91;--royal2:#1b5fc1;--turq:#12a5b4;--ink:#0b2447;--mut:#55708f;--bg:#f2f8ff;--card:#fff;--line:#d7e6f7;--ok:#0e9f6e;--wa:#075e54;--wabg:#e7dfd3}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Public Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:'Fraunces',serif;line-height:1.08;font-weight:700}
+.eyebrow{font-size:.72rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--turq)}
+.btn{display:inline-flex;align-items:center;gap:9px;background:var(--royal);color:#fff;font-weight:700;padding:14px 24px;border-radius:999px;text-decoration:none;border:0;cursor:pointer;font-size:.95rem;box-shadow:0 10px 24px rgba(15,61,145,.28);transition:transform .15s;font-family:inherit}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:#fff;color:var(--royal);box-shadow:inset 0 0 0 2px var(--line)}
+.btn svg{width:18px;height:18px;fill:currentColor}
+.tag{display:inline-block;background:#e3f4f6;color:#07707c;font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:999px}
+nav{position:sticky;top:12px;z-index:50;margin:12px auto 0;max-width:1120px;padding:0 20px}
+.navin{background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px;padding:8px 10px 8px 16px;display:flex;align-items:center;gap:14px;box-shadow:0 8px 30px rgba(11,36,71,.08)}
+.navin img{width:42px;height:42px;border-radius:50%;object-fit:cover}
+.navin .nm{font-family:'Fraunces',serif;font-weight:700;font-size:1.05rem;color:var(--royal);line-height:1}
+.navin .nm small{display:block;font-family:'Public Sans';font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);font-weight:700;margin-top:3px}
+.navin .sp{flex:1}
+.navin a{color:var(--ink);text-decoration:none;font-weight:600;font-size:.88rem}
+.navin .btn{padding:10px 18px;font-size:.85rem}
+@media(max-width:720px){.navin a.lnk{display:none}}
+.hero{padding:56px 0 30px;display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.hero h1{font-size:clamp(2.5rem,6vw,4.3rem);color:var(--royal)}
+.hero h1 em{font-style:italic;color:var(--turq)}
+.hero p.lead{font-size:1.13rem;color:var(--mut);margin:20px 0 26px;max-width:32rem}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+.people{display:flex;gap:26px;margin-top:34px;flex-wrap:wrap}
+.people div b{display:block;font-size:.98rem}
+.people div span{font-size:.82rem;color:var(--mut)}
+.arch{position:relative}
+.arch img.main{width:100%;height:560px;object-fit:cover;border-radius:280px 280px 28px 28px;box-shadow:0 30px 60px rgba(15,61,145,.25)}
+.arch .float{position:absolute;left:-24px;bottom:36px;background:#fff;border-radius:18px;padding:16px 20px;box-shadow:0 18px 40px rgba(11,36,71,.18);max-width:270px}
+.arch .float b{color:var(--royal);font-family:'Fraunces',serif;font-size:1.25rem}
+.arch .float p{font-size:.83rem;color:var(--mut)}
+.credit{font-size:.68rem;color:#8aa5c0;margin-top:8px;text-align:right}
+@media(max-width:860px){.hero{grid-template-columns:1fr;padding-top:34px}.arch img.main{height:420px}.arch .float{left:12px}}
+.strip{background:var(--royal);color:#fff;border-radius:28px;padding:26px 30px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin:34px 0}
+.strip b{font-family:'Fraunces',serif;font-size:1.5rem;display:block}
+.strip span{font-size:.82rem;opacity:.82}
+@media(max-width:760px){.strip{grid-template-columns:1fr 1fr}}
+section{padding:58px 0 10px}
+.sec-h{max-width:42rem;margin-bottom:30px}
+.sec-h h2{font-size:clamp(1.9rem,4.4vw,2.9rem);color:var(--royal);margin:10px 0 12px}
+.sec-h p{color:var(--mut);font-size:1.05rem}
+.tgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.tcard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;cursor:pointer;transition:.2s;text-align:left;font:inherit;color:inherit;width:100%}
+.tcard:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(15,61,145,.12)}
+.tcard.sel{border-color:var(--turq);box-shadow:0 0 0 3px rgba(18,165,180,.18)}
+.tcard .ic{width:46px;height:46px;border-radius:14px;background:#e3eefc;display:grid;place-items:center;margin-bottom:14px}
+.tcard .ic svg{width:24px;height:24px;stroke:var(--royal);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tcard h3{font-size:1.22rem;color:var(--royal);margin-bottom:6px}
+.tcard p{font-size:.88rem;color:var(--mut)}
+.tcard .ret{margin-top:14px;font-size:.78rem;font-weight:800;color:#07707c;text-transform:uppercase;letter-spacing:.06em}
+@media(max-width:900px){.tgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.tgrid{grid-template-columns:1fr}}
+.flow{display:grid;grid-template-columns:1fr 380px;gap:34px;align-items:start}
+@media(max-width:900px){.flow{grid-template-columns:1fr}}
+.timeline{position:relative;padding-left:34px}
+.timeline:before{content:"";position:absolute;left:11px;top:8px;bottom:8px;width:3px;border-radius:3px;background:linear-gradient(var(--royal2),var(--turq))}
+.step{position:relative;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:14px;opacity:.45;transition:.35s}
+.step:before{content:"";position:absolute;left:-31px;top:22px;width:17px;height:17px;border-radius:50%;background:#fff;border:4px solid #bcd4f2;transition:.35s}
+.step.on{opacity:1;box-shadow:0 12px 28px rgba(15,61,145,.1)}
+.step.on:before{border-color:var(--turq);background:var(--turq)}
+.step b{color:var(--royal)}
+.step p{font-size:.9rem;color:var(--mut)}
+.step .when{font-size:.7rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--turq)}
+.playrow{display:flex;gap:12px;align-items:center;margin:6px 0 22px;flex-wrap:wrap}
+.playrow span{font-size:.85rem;color:var(--mut)}
+.phone{background:#111;border-radius:42px;padding:12px;box-shadow:0 30px 60px rgba(11,36,71,.3);position:sticky;top:96px}
+.screen{background:var(--wabg);border-radius:32px;overflow:hidden;min-height:540px;display:flex;flex-direction:column}
+.wa-head{background:var(--wa);color:#fff;padding:14px 16px;display:flex;gap:12px;align-items:center}
+.wa-head img{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#fff}
+.wa-head b{display:block;font-size:.95rem;line-height:1.2}
+.wa-head span{font-size:.75rem;opacity:.85}
+.chat{padding:16px 14px;display:flex;flex-direction:column;gap:10px;flex:1}
+.bub{max-width:86%;padding:11px 14px;border-radius:14px;font-size:.88rem;line-height:1.45;box-shadow:0 1px 2px rgba(0,0,0,.12);animation:pop .35s ease}
+.bub.clinic{background:#fff;align-self:flex-start;border-top-left-radius:4px}
+.bub.me{background:#d9fdd3;align-self:flex-end;border-top-right-radius:4px}
+.bub small{display:block;text-align:right;font-size:.65rem;color:#7a8a7a;margin-top:4px}
+.bub .acts{display:flex;gap:8px;margin-top:10px}
+.bub .acts button{flex:1;border:1.5px solid var(--turq);background:#fff;color:#07707c;font-weight:800;border-radius:10px;padding:9px 4px;cursor:pointer;font-size:.82rem;font-family:inherit}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.simnote{text-align:center;font-size:.68rem;color:#8a7f6d;padding:0 0 12px}
+.panel{background:var(--ink);color:#eaf2fd;border-radius:30px;padding:34px;margin-top:20px}
+.panel h2{color:#fff}
+.panel .sec-h p{color:#a9c2e0}
+.pgrid{display:grid;grid-template-columns:1.15fr .85fr;gap:22px}
+@media(max-width:860px){.pgrid{grid-template-columns:1fr}}
+.pcard{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:22px}
+.pcard h3{font-size:1.15rem;margin-bottom:14px;color:#fff}
+.appt{display:flex;gap:14px;align-items:center;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.09);font-size:.9rem}
+.appt:last-child{border:0}
+.appt time{font-weight:800;color:#7fd4de;min-width:48px}
+.appt .who{flex:1}.appt .who span{display:block;font-size:.78rem;color:#a9c2e0}
+.pill{font-size:.68rem;font-weight:800;padding:4px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+.pill.ok{background:rgba(14,159,110,.2);color:#4ade9e}
+.pill.wait{background:rgba(245,180,0,.18);color:#fbbf24}
+.pill.new{background:rgba(18,165,180,.22);color:#7fd4de}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.kpi{background:rgba(255,255,255,.06);border-radius:16px;padding:16px}
+.kpi b{font-family:'Fraunces',serif;font-size:1.9rem;color:#fff;display:block;line-height:1}
+.kpi span{font-size:.78rem;color:#a9c2e0}
+.bars{margin-top:18px}
+.bar{display:grid;grid-template-columns:44px 1fr 40px;gap:10px;align-items:center;font-size:.8rem;margin-bottom:10px;color:#c9dbf2}
+.bar .tr{height:10px;background:rgba(255,255,255,.12);border-radius:6px;overflow:hidden;display:block}
+.bar .fl{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--royal2),var(--turq));width:0;transition:width 1s ease;display:block}
+.sec-grid{display:grid;grid-template-columns:1fr 360px;gap:30px;align-items:start}
+@media(max-width:860px){.sec-grid{grid-template-columns:1fr}}
+.check{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:flex;gap:16px;align-items:center;margin-bottom:12px}
+.check .tx{flex:1}.check b{color:var(--royal);display:block}
+.check p{font-size:.87rem;color:var(--mut)}
+.sw{width:54px;height:30px;border-radius:999px;background:#cfdff2;border:0;cursor:pointer;position:relative;flex:none;transition:.25s}
+.sw:after{content:"";position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:.25s}
+.sw.on{background:var(--ok)}
+.sw.on:after{left:28px}
+.meter{background:var(--royal);color:#fff;border-radius:24px;padding:28px;position:sticky;top:96px}
+.meter h3{color:#fff;font-size:1.4rem;margin-bottom:8px}
+.meter p{font-size:.9rem;opacity:.88}
+.meter .big{font-family:'Fraunces',serif;font-size:3.4rem;line-height:1;margin:18px 0 4px}
+.meter .tr{height:12px;background:rgba(255,255,255,.22);border-radius:8px;overflow:hidden;margin:14px 0}
+.meter .fl{height:100%;background:#4ade9e;width:20%;transition:width .6s ease;border-radius:8px}
+.meter small{opacity:.75;font-size:.75rem}
+.club{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:30px;padding:36px}
+@media(max-width:860px){.club{grid-template-columns:1fr;padding:26px}}
+.club img{border-radius:22px;height:340px;width:100%;object-fit:cover}
+.stamps{display:flex;gap:12px;margin:22px 0;flex-wrap:wrap}
+.stamp{width:58px;height:58px;border-radius:50%;border:2.5px dashed #bcd4f2;display:grid;place-items:center;color:#9dbede;font-weight:800;font-size:.8rem;transition:.3s;background:#f7fbff}
+.stamp.hit{background:var(--royal);border:2.5px solid var(--royal);color:#fff;transform:rotate(-8deg) scale(1.06)}
+.stamp svg{width:26px;height:26px;fill:#fff}
+footer{margin-top:70px;background:var(--ink);color:#c9dbf2;padding:48px 0 110px}
+footer h2{color:#fff;font-size:1.8rem;margin-bottom:10px}
+footer a{color:#7fd4de}
+.fgrid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:30px}
+@media(max-width:760px){.fgrid{grid-template-columns:1fr}}
+footer small{display:block;margin-top:30px;opacity:.65;font-size:.75rem;line-height:1.6}
+.wa-float{position:fixed;right:18px;bottom:18px;z-index:60;background:#25d366;color:#fff;border-radius:999px;padding:15px 22px;font-weight:800;text-decoration:none;box-shadow:0 14px 34px rgba(0,0,0,.28);display:flex;gap:9px;align-items:center}
+.wa-float svg{width:20px;height:20px;fill:#fff}
+.toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:14px 22px;border-radius:14px;font-weight:600;font-size:.9rem;opacity:0;pointer-events:none;transition:.35s;z-index:70;max-width:90vw;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,.3)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<nav><div class="navin">
+  <img src="assets/logo-oral-line.jpg" alt="Logo real da Oral Line Odontologia">
+  <div class="nm">ORAL LINE<small>Odontologia · Jandira</small></div>
+  <div class="sp"></div>
+  <a class="lnk" href="#tratamentos">Tratamentos</a>
+  <a class="lnk" href="#retorno">Retorno automático</a>
+  <a class="lnk" href="#seguranca">Segurança</a>
+  <a class="btn" href="https://wa.me/5511999816421" target="_blank" rel="noopener">Agendar</a>
+</div></nav>
+
+<header class="wrap hero">
+  <div>
+    <span class="tag">Odontologia &amp; Odontopediatria · Centro de Jandira</span>
+    <h1 style="margin-top:16px">Pequenos sorrisos,<br><em>grandes histórias.</em></h1>
+    <p class="lead">Na Oral Line, cada paciente é recebido com carinho em todas as etapas do tratamento — do primeiro dentinho ao implante. E o retorno não depende mais da memória de ninguém: o sistema lembra por você.</p>
+    <div class="cta">
+      <a class="btn" href="#retorno">Ver o retorno funcionando
+        <svg viewBox="0 0 24 24"><path d="M12 4l-1.4 1.4L16.2 11H4v2h12.2l-5.6 5.6L12 20l8-8z"/></svg></a>
+      <a class="btn ghost" href="https://www.instagram.com/clinica.oralline/" target="_blank" rel="noopener">@clinica.oralline</a>
+    </div>
+    <div class="people">
+      <div><b>Dr. Marcos Souza</b><span>CROSP 29147</span></div>
+      <div><b>Dra. Dani Barcelos</b><span>CROSP 174151 · atendimento infantil</span></div>
+      <div><b>Av. dos Vessoni, 116</b><span>1º andar · Centro · Jandira/SP</span></div>
+    </div>
+  </div>
+  <div class="arch">
+    <img class="main" src="assets/hero-odontopediatria.jpg" alt="Criança em atendimento odontopediátrico em cadeira azul">
+    <div class="float"><b>Retorno sem esquecimento</b><p>Prevenção, clareamento e revisão de implante: o lembrete chega no WhatsApp na hora certa.</p></div>
+    <p class="credit">Foto ilustrativa: Pexels. Logo: Instagram real da clínica.</p>
+  </div>
+</header>
+
+<div class="wrap"><div class="strip">
+  <div><b>Seg, Ter, Qui e Sex</b><span>10h às 19h</span></div>
+  <div><b>Sábado</b><span>10h às 16h</span></div>
+  <div><b>(11) 99981-6421</b><span>WhatsApp da clínica</span></div>
+  <div><b>Atendimento humanizado</b><span>incl. crianças autistas, no tempo de cada uma</span></div>
+</div></div>
+
+<section class="wrap" id="tratamentos">
+  <div class="sec-h">
+    <span class="eyebrow">Tratamentos reais da clínica</span>
+    <h2>Toque num tratamento e veja como o retorno dele funciona</h2>
+    <p>Cada cuidado tem um prazo de retorno diferente. É esse prazo que hoje fica na cabeça da recepção — e que o sistema passa a controlar sozinho.</p>
+  </div>
+  <div class="tgrid" id="tgrid"></div>
+</section>
+
+<section class="wrap" id="retorno">
+  <div class="sec-h">
+    <span class="eyebrow">O foco desta proposta</span>
+    <h2>A linha do retorno, do atendimento ao “confirmado”</h2>
+    <p>Simulação interativa: aperte o play e acompanhe as mensagens chegando no celular do paciente. Depois, responda como paciente e veja o painel da clínica reagir.</p>
+  </div>
+  <div class="playrow">
+    <button class="btn" id="playBtn" type="button">Simular o retorno</button>
+    <span>Tratamento escolhido: <b id="chosenName">Odontopediatria</b></span>
+  </div>
+  <div class="flow">
+    <div class="timeline" id="timeline"></div>
+    <div class="phone"><div class="screen">
+      <div class="wa-head">
+        <img src="assets/logo-oral-line.jpg" alt="">
+        <div><b>Oral Line Odontologia</b><span>online · conta comercial</span></div>
+      </div>
+      <div class="chat" id="chat">
+        <div class="bub clinic">Olá! Aqui é a Oral Line. Aperte <b>“Simular o retorno”</b> e veja como cuidamos do seu próximo retorno, sem você precisar lembrar de nada.<small>agora</small></div>
+      </div>
+      <p class="simnote">WhatsApp simulado para demonstração — nenhuma mensagem real é enviada.</p>
+    </div></div>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="panel">
+    <div class="sec-h">
+      <span class="eyebrow" style="color:#7fd4de">Painel da clínica · demonstração</span>
+      <h2>O que a Oral Line enxerga, sem caçar conversa</h2>
+      <p>Agenda do dia, confirmações e retornos vencendo num lugar só. <b>Dados fictícios</b>, criados para esta demonstração.</p>
+    </div>
+    <div class="pgrid">
+      <div class="pcard">
+        <h3>Agenda de hoje <span class="tag" style="background:rgba(18,165,180,.2);color:#7fd4de">fictícia</span></h3>
+        <div id="agenda"></div>
+      </div>
+      <div>
+        <div class="kpis">
+          <div class="kpi"><b id="kConfirm">18</b><span>retornos confirmados no mês (simulado)</span></div>
+          <div class="kpi"><b>−41%</b><span>faltas após o lembrete (simulado)</span></div>
+          <div class="kpi"><b>7</b><span>retornos vencendo esta semana</span></div>
+          <div class="kpi"><b>2 min</b><span>tempo médio de resposta do paciente</span></div>
+        </div>
+        <div class="pcard bars">
+          <h3>Retornos recuperados por mês <span class="tag" style="background:rgba(18,165,180,.2);color:#7fd4de">dashboard fictício</span></h3>
+          <div id="bars"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="seguranca">
+  <div class="sec-h">
+    <span class="eyebrow">Segurança básica dos dados do paciente</span>
+    <h2>Prontuário não é arquivo solto no computador da recepção</h2>
+    <p>Dado de saúde é dado sensível na LGPD. Nada de promessa mágica: são cinco cuidados básicos, baratos e verificáveis. Ligue cada um e veja o nível de proteção subir.</p>
+  </div>
+  <div class="sec-grid">
+    <div id="checks"></div>
+    <aside class="meter">
+      <h3>Nível de proteção</h3>
+      <p>Hoje, sem sistema: agenda no papel ou em planilha, foto de exame no WhatsApp pessoal, senha compartilhada.</p>
+      <div class="big" id="meterNum">20%</div>
+      <div class="tr"><div class="fl" id="meterBar"></div></div>
+      <p id="meterTxt">Risco alto: um celular perdido expõe a base inteira de pacientes.</p>
+      <small>Estimativa ilustrativa para a conversa — a implantação real passa por levantamento do que a clínica já usa.</small>
+    </aside>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="club">
+    <div>
+      <span class="eyebrow">Fidelidade que combina com prevenção</span>
+      <h2 style="font-size:2.2rem;color:var(--royal);margin:10px 0 12px">Clube do Sorriso Oral Line</h2>
+      <p style="color:var(--mut)">Quem volta a cada 6 meses para a prevenção junta selos no cartão digital. Ao completar o ciclo, ganha a avaliação de retorno com a equipe. Toque para simular os selos de uma paciente fiel.</p>
+      <div class="stamps" id="stamps"></div>
+      <button class="btn" id="stampBtn" type="button">Registrar retorno de prevenção</button>
+      <p id="stampMsg" style="margin-top:14px;font-weight:600;color:var(--royal)"></p>
+    </div>
+    <div>
+      <img src="assets/sorriso-clareamento.jpg" alt="Sorriso claro e natural">
+      <p class="credit">Foto ilustrativa: Pexels.</p>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap">
+  <div class="fgrid">
+    <div>
+      <h2>Oral Line Odontologia</h2>
+      <p>Av. dos Vessoni, 116 — 1º andar, Centro, Jandira/SP<br>
+      Seg, Ter, Qui e Sex, 10h–19h · Sáb, 10h–16h<br>
+      WhatsApp: <a href="https://wa.me/5511999816421" target="_blank" rel="noopener">(11) 99981-6421</a><br>
+      Instagram: <a href="https://www.instagram.com/clinica.oralline/" target="_blank" rel="noopener">@clinica.oralline</a></p>
+    </div>
+    <div>
+      <h2 style="font-size:1.2rem">Equipe</h2>
+      <p>Dr. Marcos Souza — CROSP 29147<br>Dra. Dani Barcelos — CROSP 174151<br>Odontologia e odontopediatria, com atendimento humanizado também para crianças autistas.</p>
+    </div>
+    <div>
+      <h2 style="font-size:1.2rem">Sobre esta página</h2>
+      <p>Protótipo feito pela Orbit para mostrar o lembrete automático de retorno e a segurança básica dos dados. Não é o site oficial da clínica.</p>
+    </div>
+  </div>
+  <small>Dados de agenda, dashboard e pacientes são fictícios e servem só à demonstração. Fotos de atendimento e sorriso são ilustrativas (Pexels); a logo é a real, do Instagram da clínica. Horários e endereço conferidos em fontes públicas (Instagram e ficha do Google) em dezembro de 2026 — confirme antes de ir.</small>
+</div></footer>
+
+<a class="wa-float" href="https://wa.me/5511999816421" target="_blank" rel="noopener">
+  <svg viewBox="0 0 24 24"><path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.47-1.76-1.64-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.1 3.2 5.1 4.49.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35M12.05 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.9-9.88a9.82 9.82 0 0 1 9.88 9.89c0 5.45-4.44 9.88-9.89 9.88m8.42-18.3A11.82 11.82 0 0 0 12.04 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.16-3.47-8.4"/></svg>
+  Falar com a clínica</a>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),3400)};
+const TREAT=[
+ {id:'pedia',name:'Odontopediatria',who:'Dra. Dani Barcelos',ret:'retorno a cada 6 meses',desc:'Atendimento infantil leve e acolhedor, respeitando o tempo de cada criança — inclusive crianças autistas.',
+  icon:'<path d="M12 21s-7-4.6-9.3-9A5.4 5.4 0 0 1 12 6.3 5.4 5.4 0 0 1 21.3 12C19 16.4 12 21 12 21z"/>',
+  prazo:'6 meses',msg:'a revisão de prevenção da sua pequena'},
+ {id:'clare',name:'Clareamento dental',who:'Equipe Oral Line',ret:'revisão em 6 meses',desc:'Sorriso mais iluminado preservando a naturalidade, com avaliação individual de cada caso.',
+  icon:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>',
+  prazo:'6 meses',msg:'a revisão do seu clareamento'},
+ {id:'impl',name:'Implantes',who:'Dr. Marcos Souza',ret:'revisão programada',desc:'Cirurgia de implantes com técnica, precisão e acompanhamento em todas as etapas.',
+  icon:'<path d="M7 3h10l-1.5 5h-7zM8 8l1 4h6l1-4M9.5 12l.8 3h3.4l.8-3M10.8 15l.7 3h1l.7-3M11.5 18l.5 3"/>',
+  prazo:'o prazo combinado',msg:'a revisão do seu implante'},
+ {id:'prev',name:'Prevenção e limpeza',who:'Dra. Daniela',ret:'retorno a cada 6 meses',desc:'Prevenção também é cuidar de você: limpeza e check-up antes de o problema aparecer.',
+  icon:'<path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
+  prazo:'6 meses',msg:'sua limpeza e prevenção semestral'}
+];
+let cur=TREAT[0];
+function renderTreat(){
+  $('#tgrid').innerHTML=TREAT.map(t=>`
+   <button type="button" class="tcard ${t.id===cur.id?'sel':''}" data-id="${t.id}">
+     <span class="ic"><svg viewBox="0 0 24 24">${t.icon}</svg></span>
+     <h3>${t.name}</h3><p>${t.desc}</p>
+     <p style="margin-top:8px;font-size:.8rem"><b>${t.who}</b></p>
+     <div class="ret">${t.ret}</div>
+   </button>`).join('');
+  document.querySelectorAll('.tcard').forEach(c=>c.onclick=()=>{
+    cur=TREAT.find(t=>t.id===c.dataset.id);
+    $('#chosenName').textContent=cur.name;
+    renderTreat();renderTimeline(0);
+    toast(cur.name+' escolhido. Agora aperte “Simular o retorno”.');
+    document.getElementById('retorno').scrollIntoView({behavior:'smooth'});
+  });
+}
+function steps(){
+  return [
+   {when:'No dia da consulta',b:'O retorno já nasce agendado',p:`Ao fim do atendimento de ${cur.name.toLowerCase()}, o sistema registra o prazo (${cur.prazo}) e o nome de quem atendeu. Nada fica só na memória.`},
+   {when:'7 dias antes',b:'Primeiro lembrete no WhatsApp',p:'Mensagem com o nome do paciente, o tratamento e dois botões: confirmar ou remarcar. Sem texto genérico.'},
+   {when:'1 dia antes',b:'Confirmação leve',p:'Quem não respondeu recebe um toque curto. Quem confirmou, não é incomodado de novo.'},
+   {when:'Na manhã do retorno',b:'Lembrete com endereço',p:'Horário, endereço (Av. dos Vessoni, 116) e o que trazer. A falta por esquecimento praticamente some.'},
+   {when:'Se não responder',b:'A recepção só entra onde precisa',p:'O painel lista só quem ficou sem resposta. A equipe liga para 3 pessoas, não para 30.'}
+  ];
+}
+function renderTimeline(on){
+  $('#timeline').innerHTML=steps().map((s,i)=>`
+   <div class="step ${i<on?'on':''}"><span class="when">${s.when}</span><br><b>${s.b}</b><p>${s.p}</p></div>`).join('');
+}
+const chat=$('#chat');
+function bub(html,cls='clinic'){
+  const d=document.createElement('div');d.className='bub '+cls;d.innerHTML=html;
+  chat.appendChild(d);d.scrollIntoView({behavior:'smooth',block:'nearest'});return d;
+}
+let playing=false;
+$('#playBtn').onclick=()=>{
+  if(playing)return;playing=true;
+  chat.innerHTML='';renderTimeline(0);
+  setTimeout(()=>{renderTimeline(1);
+    bub(`Olá, Ana! Aqui é a <b>Oral Line</b>. Já deixamos registrado o retorno de <b>${cur.msg}</b>, com ${cur.who}. Quando chegar a hora, a gente te lembra por aqui.<small>hoje</small>`);},400);
+  setTimeout(()=>{renderTimeline(2);
+    bub(`Oi, Ana! Faltam <b>7 dias</b> para ${cur.msg} aqui na Oral Line. Quer que a gente reserve <b>quinta, às 15h</b>, com ${cur.who}?<div class="acts"><button type="button" id="btOk">Confirmar quinta 15h</button><button type="button" id="btRe">Remarcar</button></div><small>7 dias antes</small>`);
+    $('#btOk').onclick=()=>answer(true);
+    $('#btRe').onclick=()=>answer(false);
+    playing=false;},1600);
+};
+function answer(ok){
+  document.querySelectorAll('.bub .acts').forEach(a=>a.remove());
+  if(ok){
+    bub('Confirmar quinta 15h, por favor.','me');
+    setTimeout(()=>{renderTimeline(5);
+      bub(`Perfeito, Ana! Retorno confirmado para <b>quinta, às 15h</b>, com ${cur.who}. Um dia antes a gente só te manda um lembrete curtinho. Até lá!<small>agora</small>`);
+      bumpPanel();
+      toast('Paciente confirmou. O painel da clínica foi atualizado aqui embaixo.');
+    },700);
+  }else{
+    bub('Preciso remarcar, quinta não consigo.','me');
+    setTimeout(()=>{renderTimeline(3);
+      bub(`Sem problema! Temos <b>sexta às 11h</b> ou <b>sábado às 10h30</b>. É só tocar numa opção:<div class="acts"><button type="button" id="btS1">Sexta 11h</button><button type="button" id="btS2">Sábado 10h30</button></div><small>agora</small>`);
+      const pick=h=>()=>{document.querySelectorAll('.bub .acts').forEach(a=>a.remove());
+        bub(h,'me');
+        setTimeout(()=>{renderTimeline(5);
+          bub(`Pronto, Ana: <b>${h}</b> reservado com ${cur.who}. O horário de quinta foi liberado para outro paciente.<small>agora</small>`);
+          bumpPanel();
+          toast('Remarcado sem ligação e sem buraco na agenda.');
+        },650);};
+      $('#btS1').onclick=pick('Sexta 11h');$('#btS2').onclick=pick('Sábado 10h30');
+    },700);
+  }
+}
+let agendaData=[
+ ['10h00','Paciente A — prevenção','Dra. Daniela','ok','confirmado'],
+ ['11h30','Paciente B — odontopediatria','Dra. Dani Barcelos','ok','confirmado'],
+ ['14h00','Paciente C — avaliação de implante','Dr. Marcos Souza','wait','aguardando'],
+ ['15h30','Paciente D — clareamento, sessão 2','Equipe Oral Line','ok','confirmado'],
+ ['17h00','Paciente E — retorno de 6 meses','Dra. Dani Barcelos','wait','aguardando']
+];
+function renderAgenda(){
+  $('#agenda').innerHTML=agendaData.map(a=>`
+   <div class="appt"><time>${a[0]}</time><div class="who">${a[1]}<span>${a[2]}</span></div><span class="pill ${a[3]}">${a[4]}</span></div>`).join('');
+}
+let confirmed=18;
+function bumpPanel(){
+  confirmed++;$('#kConfirm').textContent=confirmed;
+  agendaData[2][3]='new';agendaData[2][4]='confirmou agora';
+  renderAgenda();
+}
+const BARS=[['Jun',42],['Jul',55],['Ago',61],['Set',74],['Out',88],['Nov',96]];
+$('#bars').innerHTML=BARS.map(b=>`<div class="bar"><span>${b[0]}</span><span class="tr"><span class="fl" data-w="${b[1]}"></span></span><span>${b[1]}%</span></div>`).join('');
+new IntersectionObserver((e,o)=>{e.forEach(x=>{if(x.isIntersecting){
+  document.querySelectorAll('.bar .fl').forEach(f=>f.style.width=f.dataset.w+'%');o.disconnect();}})})
+  .observe($('#bars'));
+const CHECKS=[
+ ['Acesso por perfil, não senha compartilhada','Recepção vê agenda e contato. Prontuário e exames, só quem atende. Cada pessoa entra com o próprio login.'],
+ ['Verificação em duas etapas (2FA)','Mesmo se a senha vazar, ninguém entra sem o código do celular do responsável.'],
+ ['Backup automático fora da clínica','Cópia diária criptografada. Computador quebrou ou foi roubado, a base de pacientes continua existindo.'],
+ ['Consentimento e finalidade (LGPD)','O paciente sabe por que o WhatsApp dele está cadastrado: lembrete de retorno. Nada de lista vendida ou uso fora disso.'],
+ ['Registro de quem acessou o quê','Se um dado vazar, dá para saber por onde. Isso protege o paciente — e a clínica.']
+];
+$('#checks').innerHTML=CHECKS.map((c,i)=>`
+ <div class="check"><div class="tx"><b>${c[0]}</b><p>${c[1]}</p></div>
+ <button type="button" class="sw" data-i="${i}" aria-label="Ativar: ${c[0]}"></button></div>`).join('');
+const METER=[[20,'Risco alto: um celular perdido expõe a base inteira de pacientes.'],
+ [36,'Começou. Mas ainda há portas abertas demais.'],
+ [52,'Meio do caminho: o básico está se formando.'],
+ [68,'Bom nível para uma clínica do porte da Oral Line.'],
+ [84,'Quase lá. Falta fechar o ciclo de responsabilidade.'],
+ [96,'Proteção básica completa e verificável — sem promessa de “inviolável”, que não existe.']];
+document.querySelectorAll('.sw').forEach(sw=>sw.onclick=()=>{
+  sw.classList.toggle('on');
+  const n=document.querySelectorAll('.sw.on').length;
+  const [pct,txt]=METER[n];
+  $('#meterNum').textContent=pct+'%';$('#meterBar').style.width=pct+'%';$('#meterTxt').textContent=txt;
+  if(n===5)toast('Os cinco cuidados ligados. É isso que a Orbit implanta e documenta.');
+});
+let stamps=3;
+function renderStamps(){
+  $('#stamps').innerHTML=Array.from({length:6},(_,i)=>
+   `<div class="stamp ${i<stamps?'hit':''}">${i<stamps
+     ?'<svg viewBox="0 0 24 24"><path d="M12 2C8 2 6.5 4 4.6 4 2.7 4 1.5 6 1.8 8.6c.3 2.3 1.2 3.4 1.6 6 .4 2.9.6 7.4 2.4 7.4 1.6 0 1.5-4.6 3.2-6.4.7-.8 1.6-1.2 3-1.2s2.3.4 3 1.2c1.7 1.8 1.6 6.4 3.2 6.4 1.8 0 2-4.5 2.4-7.4.4-2.6 1.3-3.7 1.6-6C22.5 6 21.3 4 19.4 4 17.5 4 16 2 12 2z"/></svg>'
+     :(i+1)}</div>`).join('');
+}
+$('#stampBtn').onclick=()=>{
+  if(stamps>=6){stamps=0;$('#stampMsg').textContent='Ciclo reiniciado para a simulação.';renderStamps();return;}
+  stamps++;renderStamps();
+  $('#stampMsg').textContent=stamps>=6
+    ?'Ciclo completo: avaliação de retorno liberada e já entra na linha do retorno automático.'
+    :`Selo ${stamps} de 6 registrado. O sistema já agenda o próximo lembrete de prevenção.`;
+};
+renderTreat();renderTimeline(0);renderAgenda();renderStamps();
+</script>
+</body>
+</html>
